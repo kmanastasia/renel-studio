@@ -1,7 +1,7 @@
 /* =========================================================
    Renel Studio — works.js
-   works-data.js を読んで Works ページ / トップの Featured Films を描画する。
-   main.js より【前】に読み込むこと（tilt・reveal・filter が描画後のカードに効くように）。
+   works-data.js を読んで Works ページ / トップの作品・Client Work・Services を描画する。
+   main.js より【前】に読み込むこと（tilt・reveal が描画後のカードに効くように）。
    ========================================================= */
 
 (function () {
@@ -11,8 +11,8 @@
   if (!DATA || !DATA.works) return;
 
   var works = DATA.works;
+  var clientWorks = Array.isArray(DATA.clientWorks) ? DATA.clientWorks : [];
   var total = works.length;
-  var UNIT_NAME = (DATA.unit && DATA.unit.name) || "It's color STUDIO";
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -35,20 +35,6 @@
   // 制作期間: made（"32H" など自由表記）優先、なければ days（日数）
   function madeText(w) {
     return w.made || (w.days ? w.days + "日" : "");
-  }
-
-  function creditLabel(w) {
-    if (w.label) return w.label;
-    return w.credit === "unit" ? UNIT_NAME : "Solo — REN";
-  }
-
-  function creditHTML(w) {
-    var cls = w.credit === "unit" ? "credit credit--unit" : "credit credit--solo";
-    return (
-      '<span class="' + cls + '"><i class="credit__mark" aria-hidden="true"></i>' +
-      esc(creditLabel(w)) +
-      "</span>"
-    );
   }
 
   function descHTML(w, full, cls) {
@@ -85,7 +71,8 @@
     return "--h:" + h;
   }
 
-  function mediaHTML(w, base, i, big) {
+  // i が負（works に無い = Client Work）のときは作品番号を出さない。noPlay で再生マークも消す
+  function mediaHTML(w, base, i, big, noPlay) {
     var hasPoster = !!w.poster;
     return (
       '<div class="film-media' +
@@ -102,10 +89,12 @@
           esc(base + w.preview) +
           '"></video>'
         : "") +
-      '<span class="film-media__no">' + workNo(i) + "</span>" +
+      (i >= 0 ? '<span class="film-media__no">' + workNo(i) + "</span>" : "") +
       (w.duration ? '<span class="film-media__dur">' + esc(w.duration) + "</span>" : "") +
       (w.sample ? '<span class="film-media__sample">Sample</span>' : "") +
-      '<span class="film-media__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' +
+      (noPlay
+        ? ""
+        : '<span class="film-media__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>') +
       "</div>"
     );
   }
@@ -116,10 +105,9 @@
     return (
       '<a href="' + esc(opts.href || "#film-" + w.id) + '" class="card film-card is-interactive' +
       (opts.reveal ? " reveal" : "") +
-      '" data-category="' + esc(w.credit) + '" data-work="' + esc(w.id) + '">' +
+      '" data-work="' + esc(w.id) + '">' +
       mediaHTML(w, base, i, false) +
       '<div class="card__body">' +
-      creditHTML(w) +
       '<h3 class="card__title">' + esc(w.title) + "</h3>" +
       (w.titleJa ? '<p class="film-card__ja">' + esc(w.titleJa) + "</p>" : "") +
       rolesHTML(w) +
@@ -144,17 +132,6 @@
       })
       .join("");
 
-    // フィルタボタンに件数
-    document.querySelectorAll("#filters .filter-btn").forEach(function (btn) {
-      var f = btn.getAttribute("data-filter");
-      var n = f === "all" ? total : works.filter(function (w) { return w.credit === f; }).length;
-      var c = document.createElement("span");
-      c.className = "filter-btn__count";
-      c.textContent = n;
-      btn.appendChild(c);
-      if (n === 0) btn.hidden = true; // 作品が0件の絞り込みは出さない
-    });
-
     if (featuredEl) {
       var fi = works.findIndex(function (w) { return w.featured; });
       if (fi < 0) fi = 0;
@@ -163,8 +140,7 @@
         '<a href="#film-' + esc(w.id) + '" class="featured is-interactive" data-work="' + esc(w.id) + '">' +
         mediaHTML(w, base, fi, true) +
         '<div class="featured__info">' +
-        '<span class="featured__eyebrow">Latest Film</span>' +
-        creditHTML(w) +
+        '<span class="featured__eyebrow">Featured Film</span>' +
         '<h2 class="featured__title">' + esc(w.title) + "</h2>" +
         (w.titleJa ? '<p class="featured__ja">' + esc(w.titleJa) + "</p>" : "") +
         descHTML(w, false, "featured__desc") +
@@ -183,12 +159,66 @@
     if (!el) return;
     var base = el.getAttribute("data-base") || "";
     var max = parseInt(el.getAttribute("data-max") || "3", 10);
-    el.innerHTML = works
+    // featured を先頭に。作品番号は元の並び（i）から出すので、元の番号を保ったまま並べ替える
+    var items = works.map(function (w, i) { return { w: w, i: i }; });
+    var ordered = items
+      .filter(function (x) { return x.w.featured; })
+      .concat(items.filter(function (x) { return !x.w.featured; }));
+    el.innerHTML = ordered
       .slice(0, max)
-      .map(function (w, i) {
-        return cardHTML(w, i, base, { href: "works/index.html#film-" + w.id });
+      .map(function (x) {
+        return cardHTML(x.w, x.i, base, { href: "works/index.html#film-" + x.w.id });
       })
       .join("");
+  }
+
+  /* ---------- Client Work（0件なら何もしない = section は hidden のまま）---------- */
+  function clientCardHTML(w, base, worksHref) {
+    var open = '<article class="card client-card">';
+    var close = "</article>";
+    var mark = "";
+    if (w.video) {
+      open =
+        '<a href="' + esc(worksHref + w.id) + '" class="card client-card is-interactive" data-work="' + esc(w.id) + '">';
+      close = "</a>";
+    } else if (w.link) {
+      open =
+        '<a href="' + esc(w.link) + '" class="card client-card is-interactive" target="_blank" rel="noopener noreferrer">';
+      close = "</a>";
+      mark = " ↗";
+    }
+    return (
+      open +
+      mediaHTML(w, base, -1, false, !w.video) +
+      '<div class="card__body">' +
+      '<p class="client-card__client">' + esc(w.client) + "</p>" +
+      '<h3 class="card__title">' + esc(w.title) + mark + "</h3>" +
+      '<p class="card__desc">' + esc(w.desc) + "</p>" +
+      '<dl class="client-card__role"><dt>担当</dt><dd>' + esc((w.role || []).join(" / ")) + "</dd></dl>" +
+      '<div class="card__meta"><span>' + esc([w.kind, w.year].filter(Boolean).join(" · ")) + "</span></div>" +
+      "</div>" +
+      close
+    );
+  }
+
+  function renderClientWorks() {
+    if (!clientWorks.length) return;
+    document.querySelectorAll("[data-client-works]").forEach(function (el) {
+      var base = el.getAttribute("data-base") || "";
+      var worksHref = el.getAttribute("data-works-href") || "#film-";
+      var max = parseInt(el.getAttribute("data-max") || "99", 10);
+      var list = clientWorks.slice(0, max);
+      el.setAttribute("data-count", list.length > 2 ? "many" : String(list.length));
+      el.innerHTML = list
+        .map(function (w) { return clientCardHTML(w, base, worksHref); })
+        .join("");
+      el.closest("section").hidden = false;
+    });
+  }
+
+  // カードの見出しレベル。h1 の直下に並ぶ場所では data-heading="h2" を付ける（既定は h3）
+  function headingTag(el) {
+    return el.getAttribute("data-heading") === "h2" ? "h2" : "h3";
   }
 
   /* ---------- Music: Naked Lotus ---------- */
@@ -224,6 +254,7 @@
     var worksHref = el.getAttribute("data-works-href") || "#film-";
     var tracks = M.tracks || [];
     var latest = tracks[0];
+    var hTag = headingTag(el);
 
     var list = tracks
       .map(function (t, i) {
@@ -255,7 +286,7 @@
       '<span class="music__now">Latest — ' + esc(latest ? latest.title : "") + "</span>" +
       "</div>" +
       '<div class="music__body">' +
-      '<h3 class="music__artist">' + esc(M.artist) + "</h3>" +
+      "<" + hTag + ' class="music__artist">' + esc(M.artist) + "</" + hTag + ">" +
       '<p class="music__lead">' + esc(M.lead) + "</p>" +
       (M.tools && M.tools.length
         ? '<ul class="film-modal__tools music__tools">' +
@@ -272,17 +303,17 @@
     document.querySelectorAll("[data-apps]").forEach(function (el) {
       var base = el.getAttribute("data-base") || "";
       var max = parseInt(el.getAttribute("data-max") || "99", 10);
+      var hTag = headingTag(el);
       el.innerHTML = (DATA.apps || [])
         .slice(0, max)
         .map(function (a) {
           return (
-            '<a href="' + esc(base + a.id + "/") + '" class="card is-interactive" data-category="app">' +
+            '<a href="' + esc(base + a.id + "/") + '" class="card is-interactive">' +
             '<div class="card__media card__media--screenshot" style="background-image:url(\'' +
             esc(base + a.id + "/screenshot.png") + '\')" data-tag="1日1アプリ"></div>' +
             '<div class="card__body">' +
-            '<h3 class="card__title"' +
-            (a.jpTitle ? ' style="font-family: var(--font-sans); font-weight: 800"' : "") + ">" +
-            esc(a.title) + "</h3>" +
+            "<" + hTag + ' class="card__title' + (a.jpTitle ? " card__title--ja" : "") + '">' +
+            esc(a.title) + "</" + hTag + ">" +
             '<p class="card__desc">' + esc(a.desc) + "</p>" +
             '<div class="card__meta"><span>' + esc(a.stack) + "</span><span>" + esc(a.year) + "</span></div>" +
             "</div></a>"
@@ -340,14 +371,12 @@
       .map(function (s, i) {
         return (
           '<article class="service reveal">' +
-          '<div class="service__top"><span class="service__no">' + pad(i + 1) + "</span>" +
-          creditHTML({ credit: s.by, label: s.by === "unit" ? UNIT_NAME : "Renel. Studio" }) + "</div>" +
+          '<span class="service__no">' + pad(i + 1) + "</span>" +
           '<h3 class="service__title">' + esc(s.title) + "</h3>" +
           '<p class="service__desc">' + esc(s.desc) + "</p>" +
           '<div class="service__tags">' +
           (s.tags || []).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") +
           "</div>" +
-          '<span class="service__soon">料金・詳細 Coming soon</span>' +
           "</article>"
         );
       })
@@ -362,19 +391,21 @@
       var useHash = wrap.hasAttribute("data-tabs-hash");
 
       function select(name, fromUser) {
-        var found = false;
+        // タブ名ではない hash では、選択状態を変えない
+        var found = Array.prototype.some.call(btns, function (b) {
+          return b.getAttribute("data-tab") === name;
+        });
+        if (!found) return false;
         btns.forEach(function (b) {
           var on = b.getAttribute("data-tab") === name;
-          if (on) found = true;
           b.classList.toggle("is-active", on);
           b.setAttribute("aria-selected", on ? "true" : "false");
         });
-        if (!found) return false;
         panels.forEach(function (p) {
           var on = p.getAttribute("data-panel") === name;
           p.hidden = !on;
           if (on && fromUser && window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            gsap.fromTo(p, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" });
+            gsap.fromTo(p, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "expo.out" });
           }
         });
         if (useHash && fromUser) history.replaceState(null, "", "#" + name);
@@ -400,7 +431,8 @@
   /* ---------- Hover preview ---------- */
   function initPreview() {
     if (!window.matchMedia("(hover: hover)").matches) return;
-    document.querySelectorAll(".film-card, .featured").forEach(function (card) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.querySelectorAll("a.card, .featured").forEach(function (card) {
       var v = card.querySelector(".film-media__preview");
       if (!v) return;
       card.addEventListener("mouseenter", function () {
@@ -460,7 +492,7 @@
   }
 
   function openWork(id) {
-    var w = works.find(function (x) { return x.id === id; });
+    var w = works.concat(clientWorks).find(function (x) { return x.id === id; });
     if (!w || !modal) return;
     var base = modal.getAttribute("data-base") || "";
     lastFocus = document.activeElement;
@@ -468,12 +500,13 @@
     frame.classList.toggle("film-modal__frame--vertical", !!(w.video && w.video.type === "tiktok"));
     var tools = (w.tools || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
     info.innerHTML =
-      creditHTML(w) +
       '<h2 class="film-modal__title">' + esc(w.title) + "</h2>" +
       (w.titleJa ? '<p class="featured__ja">' + esc(w.titleJa) + "</p>" : "") +
       badgeHTML(w) + descHTML(w, true, "film-modal__desc") +
       rolesHTML(w) +
       '<dl class="film-modal__spec">' +
+      (w.client ? "<div><dt>Client</dt><dd>" + esc(w.client) + "</dd></div>" : "") +
+      (w.role && w.role.length ? "<div><dt>担当</dt><dd>" + esc(w.role.join(" / ")) + "</dd></div>" : "") +
       "<div><dt>Type</dt><dd>" + esc(w.kind || "Film") + "</dd></div>" +
       "<div><dt>Year</dt><dd>" + esc(w.year) + "</dd></div>" +
       (w.duration ? "<div><dt>Length</dt><dd>" + esc(w.duration) + "</dd></div>" : "") +
@@ -505,14 +538,9 @@
     frame = modal.querySelector(".film-modal__frame");
     info = modal.querySelector(".film-modal__info");
 
-    // 背面の Lenis にホイール/タッチを渡さない
-    ["wheel", "touchmove"].forEach(function (ev) {
-      modal.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
-    });
-
     document.addEventListener("click", function (e) {
-      var link = e.target.closest("[data-work]");
-      if (link && link.getAttribute("href").charAt(0) === "#") {
+      var link = e.target.closest("a[data-work]");
+      if (link && (link.getAttribute("href") || "").charAt(0) === "#") {
         e.preventDefault();
         openWork(link.getAttribute("data-work"));
         return;
@@ -520,7 +548,30 @@
       if (e.target.closest("[data-close]")) closeWork();
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeWork();
+      if (modal.hidden) return;
+      if (e.key === "Escape") {
+        closeWork();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      // Tab / Shift+Tab をモーダルの中で循環させる
+      var items = modal.querySelectorAll("a[href], button, iframe, video[controls]");
+      var first = items[0];
+      var last = items[items.length - 1];
+      if (!modal.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+    // 埋め込み動画（iframe）の中から Tab で外へ抜けたときは keydown が届かないので、ここで戻す
+    document.addEventListener("focusin", function (e) {
+      if (!modal.hidden && !modal.contains(e.target)) modal.querySelector(".film-modal__close").focus();
     });
 
     var m = location.hash.match(/^#film-(.+)$/);
@@ -529,6 +580,7 @@
 
   renderWorksPage();
   renderHome();
+  renderClientWorks();
   renderMusic();
   renderApps();
   renderStats();

@@ -6,13 +6,13 @@
     <title>Works — Renel. Studio</title>
     <meta
       name="description"
-      content="AI映像ユニット It&#39;s color STUDIO と Renel. Studio / REN の映像作品ポートフォリオ。"
+      content="Renel. Studio / REN のポートフォリオ。AI映像、Naked Lotus の音楽、個人制作のアプリを紹介しています。"
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../css/style.css" />
@@ -20,22 +20,19 @@
   <body>
     <div class="page-curtain" aria-hidden="true"></div>
     <div class="cursor-ring" aria-hidden="true"></div>
-    <div class="cursor-dot" aria-hidden="true"></div>
 
     <header class="nav is-scrolled" id="nav">
       <div class="container nav__inner">
         <a href="../index.html" class="nav__logo">Renel<span>.</span></a>
         <nav>
           <ul class="nav__links" id="navLinks">
-            <li><a href="../index.html#about">About</a></li>
-            <li><a href="../index.html#me">Me</a></li>
-            <li><a href="../works/index.html">Works</a></li>
+            <li><a href="../works/index.html" aria-current="page">Works</a></li>
             <li><a href="../index.html#services">Services</a></li>
-            <li><a href="../index.html#business">Business</a></li>
+            <li><a href="../index.html#about">About</a></li>
             <li><a href="../index.html#contact">Contact</a></li>
           </ul>
         </nav>
-        <button class="nav__toggle" id="navToggle" aria-label="メニューを開く">
+        <button class="nav__toggle" id="navToggle" aria-label="メニューを開く" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -48,7 +45,6 @@
           <h1 class="page-head__title">Works</h1>
           <p class="page-head__lead">
             映像・音楽・アプリ。すべて生成AIと一緒につくっています。
-            映像はユニット <b class="unit-word">It's color STUDIO</b> の作品と、個人制作（Solo）の作品があります。
           </p>
           <dl class="stats">
             <div><dt>Films</dt><dd data-stat="films">0</dd></div>
@@ -62,50 +58,35 @@
       <div data-tabs data-tabs-hash>
         <div class="tabbar-wrap">
           <div class="container">
-            <div class="tabbar" role="tablist" aria-label="作品の種類">
-              <button class="tabbar__btn is-active is-interactive" role="tab" aria-selected="true" data-tab="film">
-                <span class="tabbar__en">Film</span><span class="tabbar__ja">AI映像</span>
-              </button>
-              <button class="tabbar__btn is-interactive" role="tab" aria-selected="false" data-tab="music">
-                <span class="tabbar__en">Music</span><span class="tabbar__ja">Naked Lotus</span>
-              </button>
-              <button class="tabbar__btn is-interactive" role="tab" aria-selected="false" data-tab="apps">
-                <span class="tabbar__en">Apps</span><span class="tabbar__ja">1日1アプリ</span>
-              </button>
+            <div class="grid">
+              <div class="tabbar" role="tablist" aria-label="作品の種類">
+                <button class="tabbar__btn is-active is-interactive" role="tab" aria-selected="true" data-tab="film">
+                  <span class="tabbar__en">Film</span><span class="tabbar__ja">AI映像</span>
+                </button>
+                <button class="tabbar__btn is-interactive" role="tab" aria-selected="false" data-tab="music">
+                  <span class="tabbar__en">Music</span><span class="tabbar__ja">Naked Lotus</span>
+                </button>
+                <button class="tabbar__btn is-interactive" role="tab" aria-selected="false" data-tab="apps">
+                  <span class="tabbar__en">Apps</span><span class="tabbar__ja">1日1アプリ</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Film -->
         <div data-panel="film" role="tabpanel">
-          <section class="section works-featured-wrap">
+          <section class="section">
             <div class="container" id="worksFeatured"></div>
           </section>
 
-          <section class="section unit" id="unit">
-            <div class="container">
-              <div class="unit__inner">
-                <div class="unit__spectrum" aria-hidden="true"></div>
-                <span class="section__label">Unit</span>
-                <h2 class="unit__name">It's color <span>STUDIO</span></h2>
-                <p class="unit__lead" id="unitLead"></p>
-                <ul class="unit__members" id="unitMembers"></ul>
-              </div>
-            </div>
-          </section>
-
-          <section class="section" style="padding-top: 20px">
+          <section class="section">
             <div class="container">
               <div class="preview-head">
                 <div>
                   <span class="section__label">Film Index</span>
                   <h2 class="section__title">すべての映像</h2>
                 </div>
-              </div>
-              <div class="filters" id="filters">
-                <button class="filter-btn is-active is-interactive" data-filter="all">All</button>
-                <button class="filter-btn filter-btn--unit is-interactive" data-filter="unit">It's color STUDIO</button>
-                <button class="filter-btn is-interactive" data-filter="solo">Solo</button>
               </div>
               <div class="card-grid film-grid" id="cardGrid" data-works data-base="../"></div>
             </div>
@@ -116,7 +97,7 @@
         <div data-panel="music" role="tabpanel" hidden>
           <section class="section music">
             <div class="container">
-              <div id="musicBlock" data-base="../" data-works-href="#film-"></div>
+              <div id="musicBlock" data-base="../" data-works-href="#film-" data-heading="h2"></div>
             </div>
           </section>
         </div>
@@ -128,11 +109,20 @@
               <p class="panel-lead">
                 思いついたら、その日のうちにAIと形にする「1日1アプリ」。ぜんぶブラウザでそのまま遊べます。
               </p>
-              <div class="card-grid" data-apps data-base="../self-projects/"></div>
+              <div class="card-grid" data-apps data-base="../self-projects/" data-heading="h2"></div>
             </div>
           </section>
         </div>
       </div>
+
+      <!-- Client Work: works-data.js の clientWorks が1件以上のときだけ works.js が hidden を外す -->
+      <section class="section" id="client-work" hidden>
+        <div class="container">
+          <span class="section__label">Client Work</span>
+          <h2 class="section__title">ご依頼でつくったもの</h2>
+          <div class="client-grid" data-client-works data-base="../" data-works-href="#film-"></div>
+        </div>
+      </section>
 
       <!-- Player modal -->
       <div class="film-modal" id="filmModal" role="dialog" aria-modal="true" aria-label="作品プレイヤー" data-base="../" hidden>
@@ -143,6 +133,16 @@
           <div class="film-modal__info"></div>
         </div>
       </div>
+
+      <!-- 相談エリア -->
+      <section class="section consult">
+        <div class="container">
+          <div class="consult__box grid">
+            <h2 class="consult__title">つくりたいものがあれば、聞かせてください。</h2>
+            <a href="../index.html#contact" class="btn btn--primary is-interactive">制作を相談する</a>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -152,10 +152,9 @@
             >Renel<span>.</span></a
           >
           <div class="footer__links">
-            <a href="../index.html#about" class="is-interactive">About</a>
             <a href="../works/index.html" class="is-interactive">Works</a>
             <a href="../index.html#services" class="is-interactive">Services</a>
-            <a href="../index.html#business" class="is-interactive">Business</a>
+            <a href="../index.html#about" class="is-interactive">About</a>
             <a href="../index.html#contact" class="is-interactive">Contact</a>
           </div>
         </div>
@@ -165,24 +164,8 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/lenis@1.3.25/dist/lenis.min.js"></script>
     <script src="../js/works-data.js"></script>
     <script src="../js/works.js"></script>
-    <script>
-      (function () {
-        var u = window.RENEL_WORKS && window.RENEL_WORKS.unit;
-        if (!u) return;
-        var clean = function (s) { return String(s).replace(/[<>&"]/g, ""); };
-        var lead = document.getElementById("unitLead");
-        lead.textContent = u.lead || "";
-        lead.hidden = !u.lead;
-        document.getElementById("unitMembers").innerHTML = u.members
-          .map(function (m) {
-            return "<li><b>" + clean(m.name) + "</b></li>";
-          })
-          .join('<li class="unit__x" aria-hidden="true">×</li>');
-      })();
-    </script>
     <script src="../js/main.js"></script>
   </body>
 </html>

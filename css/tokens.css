@@ -1,0 +1,135 @@
+/* 統合 UI/UX デザイン仕様 v1.0 のトークン。値の根拠は ui_ux_spec.md を参照。
+   ここにない値を padding / margin / gap / font-size に直接書かないこと。 */
+
+:root {
+  /* スペーシング（唯一のスケール） */
+  --space-0: 0;
+  --space-2: 0.125rem;
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-80: 5rem;
+
+  /* グリッド（compact: 〜599px） */
+  --grid-columns: 4;
+  --grid-margin: var(--space-16);
+  --grid-gutter: var(--space-16);
+  --content-max: 80rem; /* 1280px */
+  --section-gap: var(--space-40);
+  --card-padding: var(--space-16);
+
+  /* タイポグラフィ: font-size / line-height（HIG iOS Large） */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif;
+  --text-large-title: 2.125rem;   --leading-large-title: 2.5625rem; /* 34 / 41 */
+  --text-title-1: 1.75rem;        --leading-title-1: 2.125rem;      /* 28 / 34 */
+  --text-title-2: 1.375rem;       --leading-title-2: 1.75rem;       /* 22 / 28 */
+  --text-title-3: 1.25rem;        --leading-title-3: 1.5625rem;     /* 20 / 25 */
+  --text-headline: 1.0625rem;     --leading-headline: 1.375rem;     /* 17 / 22 */
+  --text-body: 1.0625rem;         --leading-body: 1.375rem;         /* 17 / 22 */
+  --text-callout: 1rem;           --leading-callout: 1.3125rem;     /* 16 / 21 */
+  --text-subhead: 0.9375rem;      --leading-subhead: 1.25rem;       /* 15 / 20 */
+  --text-footnote: 0.8125rem;     --leading-footnote: 1.125rem;     /* 13 / 18 */
+  --text-caption: 0.75rem;        --leading-caption: 1rem;          /* 12 / 16 */
+  --text-min: 0.6875rem;                                            /* 11（最小） */
+  --leading-prose-ja: 1.7; /* 和文の段落本文用 */
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* サイズ */
+  --control-sm: 2rem;    /* 32: ポインタ専用の高密度画面のみ */
+  --control-md: 2.75rem; /* 44: 既定 */
+  --control-lg: 3.5rem;  /* 56 */
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+  --header-height: 3.5rem; /* 56 */
+  --tabbar-height: 3.5rem; /* 56 */
+  --rail-width: 5rem;      /* 80: medium・expanded */
+  --sidebar-width: 16rem;  /* 256: large 以上 */
+  --modal-max: 35rem;      /* 560 */
+
+  /* 角丸 */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  /* 動き */
+  --motion-fast: 100ms;
+  --motion-base: 200ms;
+  --motion-slow: 300ms;
+}
+
+/* medium: 600〜839px */
+@media (min-width: 600px) {
+  :root {
+    --grid-columns: 8;
+    --grid-margin: var(--space-24);
+    --section-gap: var(--space-48);
+    --header-height: 4rem; /* 64 */
+  }
+}
+
+/* expanded: 840〜1199px（ダッシュボード画面のみ .grid-24 を使用可） */
+@media (min-width: 840px) {
+  :root {
+    --grid-columns: 12;
+    --grid-gutter: var(--space-24);
+    --section-gap: var(--space-64);
+    --card-padding: var(--space-24);
+  }
+}
+
+/* large: 1200〜1599px（xlarge 1600px〜 も同値。ペイン数だけ変わる） */
+@media (min-width: 1200px) {
+  :root {
+    --grid-margin: var(--space-32);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}
+
+/* 基本レイアウト */
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.container {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-left: max(var(--grid-margin), env(safe-area-inset-left));
+  padding-right: max(var(--grid-margin), env(safe-area-inset-right));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: var(--grid-gutter);
+}
+
+.grid-24 {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: var(--grid-gutter);
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

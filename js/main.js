@@ -1,7 +1,7 @@
 /* =========================================================
    Renel Studio — main.js
-   GSAP + ScrollTrigger + Lenis / custom cursor /
-   page curtain / kinetic hero / 3D tilt / nav blur / filter
+   GSAP + ScrollTrigger / cursor ring / page curtain /
+   kinetic hero / marquee / 3D tilt / nav / form
    全ページ共通。要素が無いページでは各機能をスキップ。
    ========================================================= */
 
@@ -11,7 +11,6 @@
   document.documentElement.classList.remove("no-js");
 
   const hasGSAP = typeof window.gsap !== "undefined";
-  const hasLenis = typeof window.Lenis !== "undefined";
   const prefersReduced = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
@@ -19,47 +18,17 @@
     "(hover: hover) and (pointer: fine)"
   ).matches;
 
-  let lenis = null;
-
   if (hasGSAP && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
   }
 
   /* -----------------------------------------------------
-     0. Lenis smooth scroll (ScrollTrigger連携)
-  ----------------------------------------------------- */
-  function initLenis() {
-    if (!hasLenis || prefersReduced) return;
-    lenis = new Lenis({
-      duration: 1.1,
-      easing: function (t) {
-        return Math.min(1, 1.001 - Math.pow(2, -10 * t));
-      },
-    });
-
-    if (hasGSAP && window.ScrollTrigger) {
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add(function (time) {
-        lenis.raf(time * 1000);
-      });
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      function raf(t) {
-        lenis.raf(t);
-        requestAnimationFrame(raf);
-      }
-      requestAnimationFrame(raf);
-    }
-  }
-
-  /* -----------------------------------------------------
-     1. Custom cursor (デスクトップのみ)
+     1. Cursor ring（飾り。OS のカーソルはそのまま表示する）
   ----------------------------------------------------- */
   function initCursor() {
-    if (!finePointer) return;
-    const dot = document.querySelector(".cursor-dot");
+    if (!finePointer || prefersReduced) return;
     const ring = document.querySelector(".cursor-ring");
-    if (!dot || !ring) return;
+    if (!ring) return;
 
     let mouseX = window.innerWidth / 2;
     let mouseY = window.innerHeight / 2;
@@ -69,8 +38,6 @@
     window.addEventListener("mousemove", function (e) {
       mouseX = e.clientX;
       mouseY = e.clientY;
-      dot.style.left = mouseX + "px";
-      dot.style.top = mouseY + "px";
     });
 
     function render() {
@@ -85,20 +52,16 @@
     document.querySelectorAll("a, button, .is-interactive").forEach(function (el) {
       el.addEventListener("mouseenter", function () {
         ring.classList.add("is-hover");
-        dot.classList.add("is-hover");
       });
       el.addEventListener("mouseleave", function () {
         ring.classList.remove("is-hover");
-        dot.classList.remove("is-hover");
       });
     });
 
     document.addEventListener("mouseleave", function () {
-      dot.style.opacity = "0";
       ring.style.opacity = "0";
     });
     document.addEventListener("mouseenter", function () {
-      dot.style.opacity = "";
       ring.style.opacity = "";
     });
   }
@@ -118,11 +81,11 @@
       void curtain.offsetHeight; // reflow
       // 次フレームでインライン transition を使って上方向に退場
       requestAnimationFrame(function () {
-        curtain.style.transition = "transform 0.4s cubic-bezier(0.76, 0, 0.24, 1)";
+        curtain.style.transition = "transform var(--motion-slow) var(--ease-inout-quart)";
         curtain.style.transform = "translateY(-100%)";
         setTimeout(function () {
           curtain.style.cssText = ""; // インラインスタイル全消去 → CSS default (translateY(100%)) に戻る
-        }, 450);
+        }, 300); // --motion-slow と同じ
       });
     }
 
@@ -142,7 +105,7 @@
         curtain.classList.add("entering");
         setTimeout(function () {
           window.location.href = url;
-        }, 420);
+        }, 300); // --motion-slow と同じ
       });
     });
   }
@@ -167,42 +130,64 @@
     }
 
     if (toggle && links) {
-      toggle.addEventListener("click", function () {
-        const open = links.classList.toggle("is-open");
+      const setOpen = function (open) {
+        links.classList.toggle("is-open", open);
         nav.classList.toggle("is-open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
         toggle.setAttribute(
           "aria-label",
           open ? "メニューを閉じる" : "メニューを開く"
         );
+      };
+      // company/index.html のボタンには属性がないので、ここでも付ける
+      toggle.setAttribute("aria-controls", "navLinks");
+      setOpen(false);
+
+      toggle.addEventListener("click", function () {
+        setOpen(!links.classList.contains("is-open"));
       });
       links.querySelectorAll("a").forEach(function (a) {
         a.addEventListener("click", function () {
-          links.classList.remove("is-open");
-          nav.classList.remove("is-open");
+          setOpen(false);
         });
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" || !links.classList.contains("is-open")) return;
+        setOpen(false);
+        toggle.focus();
       });
     }
   }
 
   /* -----------------------------------------------------
-     4. Smooth scroll (アンカーリンク)
+     4. Marquee band（自動では動かさず、スクロールした分だけ横に送る）
   ----------------------------------------------------- */
-  function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
-      const href = link.getAttribute("href");
-      if (href === "#" || href.length < 2) return;
-      link.addEventListener("click", function (e) {
-        const target = document.querySelector(href);
-        if (!target) return;
-        e.preventDefault();
-        if (lenis) {
-          lenis.scrollTo(target, { offset: -70 });
-        } else {
-          const top = target.getBoundingClientRect().top + window.scrollY - 70;
-          window.scrollTo({ top: top, behavior: "smooth" });
-        }
-      });
-    });
+  function initMarquee() {
+    const band = document.querySelector(".marquee-band");
+    const inner = band && band.querySelector(".marquee-band__inner");
+    if (!inner || !inner.firstElementChild) return;
+
+    // HTML の2つだけでは広い画面で右端が空くので、同じ文を足して6つにする
+    const COPIES = 6;
+    while (inner.children.length < COPIES) {
+      inner.appendChild(inner.firstElementChild.cloneNode(true));
+    }
+
+    if (!hasGSAP || !window.ScrollTrigger || prefersReduced) return;
+    gsap.fromTo(
+      inner,
+      { xPercent: 0 },
+      {
+        xPercent: -100 / COPIES, // ちょうど1文ぶん
+        ease: "none",
+        scrollTrigger: {
+          trigger: band,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      }
+    );
   }
 
   /* -----------------------------------------------------
@@ -225,33 +210,18 @@
     });
 
     const bg = hero.querySelector(".hero-bg");
-    const logo = document.querySelector(".nav .logo");
     const chars = hero.querySelectorAll(".hero-title .char");
-    const sub = hero.querySelector(".hero-sub");
-    const cta = hero.querySelector(".hero-cta");
 
-    if (!hasGSAP || prefersReduced) {
-      [sub, cta].forEach(function (el) {
-        if (el) el.style.opacity = "1";
-      });
-      chars.forEach(function (c) {
-        c.style.opacity = "1";
-      });
-      return;
-    }
+    if (!hasGSAP || prefersReduced) return;
 
-    const tl = gsap.timeline();
-    if (bg) tl.from(bg, { opacity: 0, duration: 0.8 });
-    if (logo) {
-      tl.from(logo, { y: -20, opacity: 0, duration: 0.6, ease: "expo.out" }, 0.2);
-    }
-    tl.from(
-      chars,
-      { y: 40, opacity: 0, stagger: 0.03, duration: 0.6, ease: "expo.out" },
-      0.5
-    );
-    if (sub) tl.from(sub, { y: 20, opacity: 0, duration: 0.4 }, 0.9);
-    if (cta) tl.from(cta, { opacity: 0, duration: 0.3 }, 1.1);
+    // 動かすのは見出しの文字だけ。サブコピー・ボタン・ロゴ・背景は最初から見せる
+    gsap.from(chars, {
+      y: 40,
+      opacity: 0,
+      stagger: 0.02,
+      duration: 0.3,
+      ease: "expo.out",
+    });
 
     // Hero背景のパララックス
     if (bg && window.ScrollTrigger) {
@@ -287,7 +257,7 @@
       gsap.to(el, {
         opacity: 1,
         y: 0,
-        duration: 0.7,
+        duration: 0.3,
         ease: "expo.out",
         scrollTrigger: {
           trigger: el,
@@ -303,7 +273,7 @@
   ----------------------------------------------------- */
   function initTilt() {
     if (!finePointer || prefersReduced) return;
-    const cards = document.querySelectorAll(".card");
+    const cards = document.querySelectorAll("a.card"); // リンクのないカードは傾けない
     const MAX = 8;
 
     cards.forEach(function (card) {
@@ -325,60 +295,31 @@
   }
 
   /* -----------------------------------------------------
-     8. Works / Projects filter
-  ----------------------------------------------------- */
-  function initFilter() {
-    const filterWrap = document.getElementById("filters");
-    const grid = document.getElementById("cardGrid");
-    if (!filterWrap || !grid) return;
-
-    const buttons = filterWrap.querySelectorAll(".filter-btn");
-    const cards = grid.querySelectorAll(".card");
-
-    buttons.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        buttons.forEach(function (b) {
-          b.classList.remove("is-active");
-        });
-        btn.classList.add("is-active");
-
-        const filter = btn.getAttribute("data-filter");
-        cards.forEach(function (card) {
-          const cat = card.getAttribute("data-category");
-          const show = filter === "all" || cat === filter;
-          card.classList.toggle("is-hidden", !show);
-        });
-
-        if (hasGSAP && !prefersReduced) {
-          const visible = grid.querySelectorAll(".card:not(.is-hidden)");
-          gsap.fromTo(
-            visible,
-            { opacity: 0, y: 20 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.5,
-              stagger: 0.05,
-              ease: "expo.out",
-            }
-          );
-        }
-        if (window.ScrollTrigger) ScrollTrigger.refresh();
-      });
-    });
-  }
-
-  /* -----------------------------------------------------
-     9. Contact form
+     8. Contact form
   ----------------------------------------------------- */
   function initForm() {
     const form = document.getElementById("contactForm");
     if (!form) return;
     const status = document.getElementById("formStatus");
     const btn = form.querySelector('[type="submit"]');
+    const fields = form.querySelectorAll("input, textarea");
+
+    // 直す必要のある欄に印を付ける（空欄、またはメールの形式違い）
+    const markInvalid = function () {
+      fields.forEach(function (el) {
+        if (!el.value.trim() || !el.checkValidity()) el.setAttribute("aria-invalid", "true");
+        else el.removeAttribute("aria-invalid");
+      });
+    };
+    fields.forEach(function (el) {
+      el.addEventListener("input", function () {
+        el.removeAttribute("aria-invalid");
+      });
+    });
 
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
+      markInvalid();
       const name = form.querySelector("#name").value.trim();
       const email = form.querySelector("#email").value.trim();
       const message = form.querySelector("#message").value.trim();
@@ -387,6 +328,14 @@
         if (status) {
           status.classList.add("is-error");
           status.textContent = "すべての項目をご入力ください。";
+        }
+        return;
+      }
+
+      if (!form.querySelector("#email").checkValidity()) {
+        if (status) {
+          status.classList.add("is-error");
+          status.textContent = "メールアドレスの形式をご確認ください。";
         }
         return;
       }
@@ -431,63 +380,47 @@
   }
 
   /* -----------------------------------------------------
+     9. 別ページから #contact などで来たときの着地
+     読み込み中の滑らかなアンカー移動は、ScrollTrigger の初期化（位置の保存と復元）と
+     重なって途中で止まることがある。すべて済んだ load の後に、アニメーションなしで合わせ直す。
+     位置は CSS の scroll-padding-top に従う。
+  ----------------------------------------------------- */
+  function initHashLanding() {
+    const id = location.hash.slice(1);
+    if (!id || id.indexOf("film-") === 0) return; // #film-... は works.js がモーダルを開く
+
+    // 再読み込みと「戻る」は、ブラウザが復元する位置を優先する
+    const entry = performance.getEntriesByType("navigation")[0];
+    if (entry && entry.type !== "navigate") return;
+
+    // 読み込み中に本人が操作を始めていたら、位置を動かさない
+    let touched = false;
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (type) {
+      window.addEventListener(type, function () { touched = true; }, { once: true, passive: true });
+    });
+
+    const land = function () {
+      const target = document.getElementById(id);
+      if (target && !touched) target.scrollIntoView({ behavior: "instant", block: "start" });
+    };
+    // ScrollTrigger の load 処理は registerPlugin の時点で先に登録されているので、この処理は後に動く
+    if (document.readyState === "complete") land();
+    else window.addEventListener("load", land, { once: true });
+  }
+
+  /* -----------------------------------------------------
      init
   ----------------------------------------------------- */
-  /* ----- Magnet Button ----- */
-  function initMagnet() {
-    document.querySelectorAll('.btn--primary').forEach(btn => {
-      btn.style.willChange = 'transform';
-      btn.addEventListener('mousemove', e => {
-        const rect = btn.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
-        btn.style.transition = 'transform 0.1s ease';
-      });
-      btn.addEventListener('mouseleave', () => {
-        btn.style.transform = '';
-        btn.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
-      });
-    });
-  }
-
-  /* ----- Nav Text Scramble ----- */
-  function initScramble() {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    document.querySelectorAll('.nav__links a').forEach(link => {
-      const original = link.textContent;
-      link.addEventListener('mouseenter', () => {
-        let iteration = 0;
-        clearInterval(link._scramble);
-        link._scramble = setInterval(() => {
-          link.textContent = original.split('').map((char, i) =>
-            char === ' ' ? ' ' :
-            i < iteration ? original[i] :
-            chars[Math.floor(Math.random() * chars.length)]
-          ).join('');
-          iteration += 0.35;
-          if (iteration >= original.length) {
-            clearInterval(link._scramble);
-            link.textContent = original;
-          }
-        }, 28);
-      });
-    });
-  }
-
   function init() {
-    initLenis();
     initCursor();
     initCurtain();
     initNav();
-    initSmoothScroll();
     initHero();
+    initMarquee();
     initReveal();
     initTilt();
-    initFilter();
     initForm();
-    initMagnet();
-    initScramble();
+    initHashLanding();
   }
 
   if (document.readyState === "loading") {

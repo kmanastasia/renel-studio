@@ -8,7 +8,6 @@
      id:       "neon-garden",              // 英数字ハイフン（URL #film-neon-garden で直接開ける）
      title:    "Neon Garden",
      titleJa:  "ネオンの庭",                 // 任意
-     credit:   "unit",                     // "unit" = It's color STUDIO / "solo" = 個人制作
      year:     "2026",
      duration: "1:24",                     // 任意
      days:     3,                          // 任意：制作日数（「制作 3日」と表示。AIのスピード感を見せる）
@@ -20,20 +19,29 @@
      poster:   "assets/works/neon-garden/poster.jpg",   // 16:9 サムネ（サイト直下からのパス）
      preview:  "assets/works/neon-garden/preview.mp4",  // 任意：ホバーで流れる無音ループ（5〜8秒・2MB以内推奨）
      video:    { type: "youtube", id: "xxxxxxxxxxx" }   // youtube / vimeo / mp4（mp4 は src にパス）/ link（外部ページ: url, label）/ tiktok（id＝動画番号, url）
-     featured: true                        // 任意：Works ページ上部の大枠に出す（無ければ最新作）
+     featured: true                        // 任意：Works ページ上部の大枠に出す（無ければ最新作）。トップの映像カードでも先頭になる
+   }
+
+   クライアントワーク（clientWorks 配列）の書き方:
+   - 【先頭が最新】。0件のあいだは、トップにも Works ページにも欄ごと出ない。
+   - トップは先頭から3件、Works ページは全件。
+   - このファイルは公開される。掲載許可のない社名や案件メモは、コメントにも書かない。
+   {
+     id:        "英数字ハイフン",             // 必須：works の id と重複させない
+     title:     "作品名",                    // 必須
+     client:    "表記名",                    // 必須：匿名なら業種名
+     role:      ["担当したこと"],             // 必須：文字列の配列
+     year:      "西暦",                      // 必須
+     kind:      "種類",                      // 必須：MV / Web App など
+     desc:      "1〜2文の説明",               // 必須
+     poster:    "サイト直下からの画像パス",     // 必須：16:9（アプリの仕事も 16:9）
+     posterPos: "center",                   // 任意：サムネの切り取り位置
+     video:     { ... },                    // 任意：works と同じ形式。あると再生画面が開く
+     link:      "公開先の URL"               // 任意：video が無いときだけ使う。新しいタブで開く
    }
    ========================================================= */
 
 window.RENEL_WORKS = {
-  unit: {
-    name: "It's color STUDIO",
-    members: [
-      { name: "Akira" },
-      { name: "REN" },
-    ],
-    lead: "", // ユニット紹介文（空なら非表示）
-  },
-
   /* ---- Apps（1日1アプリ / 旧 Self-Projects）----
      【先頭が最新】。id = self-projects/ 配下のフォルダ名。
      フォルダ直下に screenshot.png（16:10）を置けば、トップ・Works・Self-Projects の3か所に出る。 */
@@ -73,30 +81,20 @@ window.RENEL_WORKS = {
   /* ---- Services（依頼できること）---- */
   services: [
     {
-      title: "AI MV・映像制作",
-      by: "unit", // It's color STUDIO として受ける
-      desc: "楽曲やブランドの世界観から、生成AIでMV・ショートフィルムを制作。絵コンテから仕上げまで一気通貫。",
-      tags: ["MV", "Short Film", "Lyric Video"],
-    },
-    {
-      title: "AI 広告・SNSショート動画",
-      by: "unit",
-      desc: "Reels / TikTok / YouTube Shorts 向けの縦型動画を、短いサイクルで量産。テスト→改善まで伴走します。",
-      tags: ["Reels", "Shorts", "Ad Creative"],
-    },
-    {
       title: "AI プロトタイプ開発",
-      by: "solo",
-      desc: "アイデアを数日で「触れる形」に。1日1アプリで鍛えたスピードで、Webアプリ・PWAを作ります。",
-      tags: ["Web App", "PWA", "Claude Code"],
+      desc: "アイデアを、まず「触れる形」に。実際に動かして試せる Webアプリや PWA をつくります。",
+      tags: ["Web App", "PWA", "Prototype"],
     },
     {
       title: "生成AI 活用のご相談",
-      by: "solo",
-      desc: "クリエイティブ制作や事業づくりに、どのAIをどう組み込むか。ツール選びから小さく試すまで一緒に。", // TODO: 本業と競合しないか確認
+      desc: "クリエイティブ制作や事業づくりに、どのAIをどう組み込むか。ツール選びから小さく試すまで一緒に。",
       tags: ["Workshop", "Consulting"],
     },
   ],
+
+  /* ---- Client Work（ご依頼でつくったもの）----
+     書き方はファイル冒頭のコメント参照。空のあいだは欄ごと表示されない。 */
+  clientWorks: [],
 
   /* ---- 音楽活動 Naked Lotus ----
      tracks は【先頭が最新】。links は持っているものだけ書けばOK
@@ -104,12 +102,22 @@ window.RENEL_WORKS = {
   music: {
     artist: "Naked Lotus",
     lead: "Lyrics by REN",
-    tools: ["Claude", "Gemini", "FL Studio"],
+    tools: ["Claude", "Gemini", "Suno", "FL Studio"],
     links: {
       instagram: "https://www.instagram.com/naked_lotus_/",
       tiktok: "https://www.tiktok.com/@naked_lotus_/",
     },
     tracks: [
+      {
+        title: "Euphoria",
+        year: "2026",
+        type: "Single",
+        length: "2:55",
+        cover: "assets/music/euphoria.jpg",
+        links: {
+          listen: "https://linkco.re/FydHmM4g", // 配信まとめ（各ストアへのリンク集）
+        },
+      },
       {
         title: "Polaris",
         year: "2026",
@@ -129,7 +137,6 @@ window.RENEL_WORKS = {
     {
       id: "my-gang-cat",
       title: "My Gang Cat",
-      credit: "solo",
       year: "2026",
       kind: "Short Film",
       tools: ["TapNow", "ChatGPT Image", "Seedance"],
@@ -140,7 +147,6 @@ window.RENEL_WORKS = {
     {
       id: "our-times",
       title: "OUR TIMES",
-      credit: "unit",
       year: "2026",
       kind: "Competition",
       made: "32H",
@@ -161,7 +167,6 @@ window.RENEL_WORKS = {
     {
       id: "polaris-tiktok",
       title: "Polaris",
-      credit: "solo",
       year: "2026",
       kind: "Short Video",
       desc: "Naked Lotus「Polaris」の TikTok 映像。",

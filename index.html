@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Renel. Studio — 再生する、を仕事にする。</title>
+    <title>Renel. Studio — 再生する、を仕事に。</title>
     <meta
       name="description"
-      content="AI × 事業開発 × クリエイティブの交差点に立つ REN の活動拠点。AI映像ユニット It&#39;s color STUDIO の作品、お野菜旅と Renel Studio の2事業、個人制作プロジェクトを紹介します。"
+      content="Renel. Studio は、REN が映像・音楽・アプリを生成AIと一緒につくるスタジオです。AI映像、Naked Lotus の音楽、個人制作のアプリのポートフォリオと、ご依頼いただけることを紹介しています。"
     />
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts（Syne 700 / Instrument Serif のみ。ほかはシステムフォント） -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
 
@@ -32,9 +32,8 @@
     <!-- Page transition curtain -->
     <div class="page-curtain" aria-hidden="true"></div>
 
-    <!-- Custom cursor -->
+    <!-- Cursor ring（飾り） -->
     <div class="cursor-ring" aria-hidden="true"></div>
-    <div class="cursor-dot" aria-hidden="true"></div>
 
     <!-- Navigation -->
     <header class="nav" id="nav">
@@ -42,15 +41,13 @@
         <a href="#hero" class="nav__logo logo">Renel<span>.</span></a>
         <nav>
           <ul class="nav__links" id="navLinks">
-            <li><a href="#about">About</a></li>
-            <li><a href="#me">Me</a></li>
             <li><a href="#works">Works</a></li>
             <li><a href="#services">Services</a></li>
-            <li><a href="#business">Business</a></li>
+            <li><a href="#about">About</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </nav>
-        <button class="nav__toggle" id="navToggle" aria-label="メニューを開く">
+        <button class="nav__toggle" id="navToggle" aria-label="メニューを開く" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -62,112 +59,36 @@
         <div class="hero-bg"></div>
         <div class="hero__glow"></div>
         <div class="container hero__content">
-          <h1 class="hero-title" id="heroTitle">
-            <span class="hero-title__name">
-              <span class="hero-title__line hero-title__line--brand">Renel.</span><span class="hero-title__line hero-title__line--studio-word">Studio</span>
-            </span>
-            <span class="hero-title__line">Re. Born.</span>
-            <span class="hero-title__line">Re. New.</span>
-          </h1>
-          <p class="hero-sub">
-            AIで、世界観を最速でかたちにする。<br />
-            <span class="hero-sub__small">映像・音楽・アプリを生成AIと一緒につくるスタジオ</span>
-          </p>
-          <div class="hero-cta">
-            <a href="works/index.html" class="btn btn--primary is-interactive"
-              >作品を見る</a
-            >
-            <a href="#contact" class="btn btn--ghost is-interactive"
-              >お問い合わせ</a
-            >
+          <div class="grid">
+            <div class="hero__body">
+              <h1 class="hero-title" id="heroTitle">
+                <span class="hero-title__name">
+                  <span class="hero-title__line hero-title__line--brand">Renel.</span><span class="hero-title__line hero-title__line--studio-word">Studio</span>
+                </span>
+                <span class="hero-title__line">Re. Born.</span>
+                <span class="hero-title__line">Re. New.</span>
+              </h1>
+              <p class="hero-sub">
+                あなたの世界観を、AIと一緒にかたちにする。
+                <span class="hero-sub__small">映像・音楽・アプリをつくっています。アプリ制作のご相談も受けています。</span>
+              </p>
+              <div class="hero-cta">
+                <a href="#contact" class="btn btn--primary is-interactive">制作を相談する</a>
+                <a href="#works" class="btn btn--ghost is-interactive">作品を見る</a>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="hero__scroll">Scroll</div>
+        <div class="hero__scroll" aria-hidden="true">Scroll</div>
       </section>
 
-      <!-- Marquee band -->
+      <!-- Marquee band（スクロールに合わせて横に流れる / js/main.js） -->
       <div class="marquee-band" aria-hidden="true">
         <div class="marquee-band__inner">
-          <span>Re.Born. &mdash; Re.New. &mdash; AIで、世界観を最速でかたちにする &mdash; AI Film &mdash; AI Music &mdash; AI Apps &mdash; </span>
-          <span>Re.Born. &mdash; Re.New. &mdash; AIで、世界観を最速でかたちにする &mdash; AI Film &mdash; AI Music &mdash; AI Apps &mdash; </span>
+          <span>Re. Born. &mdash; Re. New. &mdash; 再生する、を仕事に &mdash; AI Film &mdash; AI Music &mdash; AI Apps &mdash; </span>
+          <span>Re. Born. &mdash; Re. New. &mdash; 再生する、を仕事に &mdash; AI Film &mdash; AI Music &mdash; AI Apps &mdash; </span>
         </div>
       </div>
-
-      <!-- About -->
-      <section class="section" id="about">
-        <div class="container">
-          <span class="section__label reveal">About</span>
-          <h2 class="section__title reveal">Renel.について</h2>
-          <div class="about__text">
-            <p class="muted reveal">
-              いいものが、誰かの手から誰かの手へ渡るうちに、最初の体温を忘れていく。
-            </p>
-            <p class="muted reveal">
-              やりたかったことが、「できること」の形に削られていく。<br>
-              わたしは、それをもう一度あたためたい。
-            </p>
-            <p class="reveal">再生する（Renew）。つなぎ直す（Reborn）。</p>
-            <p class="muted reveal">それが、Renel. にこめた、たったひとつの願い。</p>
-            <div class="about__divider reveal"></div>
-            <p class="muted reveal">だから、同じ目線で「考える」と「つくる」を繰り返す。</p>
-            <p class="muted reveal">できる範囲で、一緒にさがす。</p>
-            <p class="muted reveal">
-              あなたの手の中から、いちばん遠くへ行ける道を、となりで考える。<br>
-              あなたと一緒に、まだ誰も見たことのない景色を。
-            </p>
-            <p class="muted reveal">
-              少しずつ、本気で、つくっていく。<br>
-              再生する、を仕事に。
-            </p>
-            <p class="about__sign reveal">Renel.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- About Me -->
-      <section class="section me" id="me">
-        <div class="container">
-          <span class="section__label reveal">About Me</span>
-          <div class="me__grid">
-            <div class="me__profile reveal">
-              <div class="me__avatar">
-                <img src="assets/images/karen-icon.jpg" alt="REN のアイコン（タコスを食べる3Dキャラクター）" width="600" height="600" loading="lazy" />
-              </div>
-              <h2 class="me__name">REN</h2>
-              <ul class="me__roles">
-                <li>AI Creator / Engineer</li>
-              </ul>
-            </div>
-
-            <div class="me__body">
-              <p class="me__hello reveal">はじめまして、REN です。</p>
-              <p class="reveal">
-                AIで、いろいろつくっています。映像、音楽、アプリ。
-              </p>
-              <p class="reveal">
-                映像はユニット <b class="unit-word">It's color STUDIO</b> でも制作中。
-                Naked Lotus 名義で、音楽制作も行っています。
-              </p>
-              <p class="reveal">
-                "この人と、この場所で"しか生まれないものを創れた瞬間が大好きです。
-              </p>
-              <dl class="me__facts reveal">
-                <div><dt>Make</dt><dd>AI Film / Music / Web App</dd></div>
-                <div><dt>Unit</dt><dd>It's color STUDIO（with Akira）</dd></div>
-                <div><dt>Music</dt><dd>Naked Lotus</dd></div>
-                <div><dt>Daily</dt><dd>1日1アプリ</dd></div>
-              </dl>
-
-              <div class="me__links reveal">
-                <a href="https://www.instagram.com/kmanastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-                <a href="https://x.com/km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer">X ↗</a>
-                <a href="https://note.com/km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer">note ↗</a>
-                <a href="https://www.youtube.com/@km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <!-- Works (Film / Music / Apps) -->
       <section class="section" id="works">
@@ -179,31 +100,21 @@
             </div>
             <a href="works/index.html" class="btn btn--ghost is-interactive">すべての作品 →</a>
           </div>
-          <dl class="stats reveal">
-            <div><dt>Films</dt><dd data-stat="films">0</dd></div>
-            <div><dt>Tracks</dt><dd data-stat="tracks">0</dd></div>
-            <div><dt>Apps</dt><dd data-stat="apps">0</dd></div>
-            <div><dt>AI Tools</dt><dd data-stat="tools">0</dd></div>
-          </dl>
-          <div class="tabbar reveal" role="tablist" aria-label="作品の種類">
-            <button class="tabbar__btn is-active is-interactive" role="tab" aria-selected="true" data-tab="film">
-              <span class="tabbar__en">Film</span><span class="tabbar__ja">AI映像</span>
-            </button>
-            <button class="tabbar__btn is-interactive" role="tab" aria-selected="false" data-tab="music">
-              <span class="tabbar__en">Music</span><span class="tabbar__ja">Naked Lotus</span>
-            </button>
-            <button class="tabbar__btn is-interactive" role="tab" aria-selected="false" data-tab="apps">
-              <span class="tabbar__en">Apps</span><span class="tabbar__ja">1日1アプリ</span>
-            </button>
+          <div class="grid">
+            <div class="tabbar reveal" role="tablist" aria-label="作品の種類">
+              <button class="tabbar__btn is-active is-interactive" role="tab" aria-selected="true" data-tab="film">
+                <span class="tabbar__en">Film</span><span class="tabbar__ja">AI映像</span>
+              </button>
+              <button class="tabbar__btn is-interactive" role="tab" aria-selected="false" data-tab="music">
+                <span class="tabbar__en">Music</span><span class="tabbar__ja">Naked Lotus</span>
+              </button>
+              <button class="tabbar__btn is-interactive" role="tab" aria-selected="false" data-tab="apps">
+                <span class="tabbar__en">Apps</span><span class="tabbar__ja">1日1アプリ</span>
+              </button>
+            </div>
           </div>
 
           <div data-panel="film" role="tabpanel" class="reveal">
-            <a href="works/index.html#unit" class="unit-strip is-interactive">
-              <span class="unit-strip__bar" aria-hidden="true"></span>
-              <span class="unit-strip__label">Unit</span>
-              <span class="unit-strip__name">It's color <span>STUDIO</span></span>
-              <span class="unit-strip__members">Akira × REN</span>
-            </a>
             <div class="card-grid film-grid" id="homeFilms" data-base="" data-max="3"></div>
           </div>
           <div data-panel="music" role="tabpanel" hidden>
@@ -215,103 +126,123 @@
               <a href="works/index.html#apps" class="btn btn--ghost is-interactive">アプリをすべて見る →</a>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="social-links reveal">
-            <a href="https://www.instagram.com/kmanastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" rx="5"/>
-                <circle cx="12" cy="12" r="4"/>
-                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-              </svg>
-              <span>@kmanastasia</span>
-            </a>
-            <a href="https://x.com/km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-              </svg>
-              <span>@km_anastasia</span>
-            </a>
-            <a href="https://note.com/km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer" aria-label="note">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
-                <line x1="10" y1="9" x2="8" y2="9"/>
-              </svg>
-              <span>@km_anastasia</span>
-            </a>
-            <a href="https://www.youtube.com/@km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="2" y="5" width="20" height="14" rx="4"/>
-                <path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/>
-              </svg>
-              <span>@km_anastasia</span>
-            </a>
-          </div>
+      <!-- Client Work: works-data.js の clientWorks が1件以上のときだけ works.js が hidden を外す -->
+      <section class="section" id="client-work" hidden>
+        <div class="container">
+          <span class="section__label reveal">Client Work</span>
+          <h2 class="section__title reveal">ご依頼でつくったもの</h2>
+          <div class="client-grid" data-client-works data-base="" data-max="3" data-works-href="works/index.html#film-"></div>
         </div>
       </section>
 
       <!-- Services -->
       <section class="section" id="services">
         <div class="container">
-          <div class="preview-head">
-            <div>
-              <span class="section__label reveal">Services</span>
-              <h2 class="section__title reveal">依頼できること</h2>
-            </div>
-            <a href="#contact" class="btn btn--primary is-interactive">相談する</a>
+          <span class="section__label reveal">Services</span>
+          <h2 class="section__title reveal">依頼できること</h2>
+          <div class="grid" id="servicesGrid"></div>
+          <div class="services__cta">
+            <a href="#contact" class="btn btn--primary is-interactive">制作を相談する</a>
           </div>
-          <div class="services" id="servicesGrid"></div>
         </div>
       </section>
 
-      <!-- Business -->
-      <section class="section" id="business">
+      <!-- About（詩 → REN → お野菜旅） -->
+      <section class="section" id="about">
         <div class="container">
-          <span class="section__label reveal">Business</span>
-          <h2 class="section__title reveal">2つの事業</h2>
-          <div class="biz__grid">
-            <article class="biz-tile biz-tile--yasai reveal is-interactive">
-              <span class="biz-tile__num">01</span>
-              <h3 class="biz-tile__title">Oyasai-Tabi</h3>
-              <p class="biz-tile__jp">お野菜旅</p>
-              <p class="biz-tile__desc">
-                日本全国を旅しながら、美味しいお野菜を見つけるメディア。生産者さんの畑に足を運び、収穫から食卓までを旅にする。土地の物語ごと味わう、新しい食と農の観光体験を設計します。
+          <span class="section__label reveal">About</span>
+          <h2 class="section__title reveal">Renel.について</h2>
+          <div class="grid">
+            <div class="about__text">
+              <p class="muted reveal">
+                いいものが、誰かの手から誰かの手へ渡るうちに、最初の体温を忘れていく。
               </p>
-              <div class="biz-tile__tags">
-                <span>体験設計</span><span>地域連携</span><span>ブランディング</span>
-              </div>
-            </article>
+              <p class="muted reveal">
+                やりたかったことが、「できること」の形に削られていく。<br>
+                わたしは、それをもう一度あたためたい。
+              </p>
+              <p class="reveal">再生する（Renew）。つなぎ直す（Reborn）。</p>
+              <p class="muted reveal">それが、Renel. にこめた、たったひとつの願い。</p>
+              <div class="about__divider reveal"></div>
+              <p class="muted reveal">だから、同じ目線で「考える」と「つくる」を繰り返す。</p>
+              <p class="muted reveal">できる範囲で、一緒にさがす。</p>
+              <p class="muted reveal">
+                あなたの手の中から、いちばん遠くへ行ける道を、となりで考える。<br>
+                あなたと一緒に、まだ誰も見たことのない景色を。
+              </p>
+              <p class="reveal">
+                少しずつ、本気で、つくっていく。<br>
+                再生する、を仕事に。
+              </p>
+              <p class="about__sign reveal">Renel.</p>
+            </div>
+          </div>
 
-            <article class="biz-tile biz-tile--studio reveal is-interactive">
-              <span class="biz-tile__num">02</span>
-              <h3 class="biz-tile__title">Renel. Studio</h3>
-              <p class="biz-tile__jp">AI映像 / デザイン / Web / イラスト / マーケ</p>
-              <p class="biz-tile__desc">
-                ブランドの世界観づくりから Web 実装、イラスト・映像制作、
-                そして届けるためのマーケティングまで。作って終わりにしない制作スタジオ。
-              </p>
-              <div class="biz-tile__tags">
-                <span>AI Film</span><span>Design</span><span>Web実装</span><span>Illustration</span
-                ><span>Marketing</span>
+          <!-- REN（旧 Me。id は古いリンクのために残す） -->
+          <div class="about__block" id="me">
+            <div class="grid me__grid">
+              <div class="me__profile reveal">
+                <div class="me__avatar">
+                  <img src="assets/images/karen-icon.jpg" alt="REN のアイコン（タコスを食べる3Dキャラクター）" width="600" height="600" loading="lazy" />
+                </div>
+                <h3 class="me__name">REN</h3>
+                <ul class="me__roles">
+                  <li>AI Creator / Engineer</li>
+                </ul>
               </div>
-            </article>
+
+              <div class="me__body">
+                <p class="me__hello reveal">はじめまして、REN です。</p>
+                <p class="reveal">
+                  生成AIと一緒に、映像と音楽とアプリをつくっています。
+                </p>
+                <p class="reveal">
+                  音楽は Naked Lotus の名義です。
+                </p>
+                <p class="reveal">
+                  "この人と、この場所で"しか生まれないものを創れた瞬間が大好きです。
+                </p>
+                <div class="me__links reveal">
+                  <a href="https://www.instagram.com/kmanastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                  <a href="https://x.com/km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer">X ↗</a>
+                  <a href="https://note.com/km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer">note ↗</a>
+                  <a href="https://www.youtube.com/@km_anastasia" class="social-link is-interactive" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- お野菜旅（旧 Business。id は company/ からのリンクのために残す） -->
+          <div class="about__block" id="business">
+            <div class="grid">
+              <article class="yasai reveal">
+                <p class="yasai__label">もうひとつの活動</p>
+                <h3 class="yasai__title">お野菜旅</h3>
+                <p class="yasai__en" lang="en">Oyasai-Tabi</p>
+                <p class="yasai__desc">
+                  日本各地を旅しながら、おいしいお野菜を見つけるメディアです。生産者さんの畑に足を運び、収穫から食卓までを旅にします。
+                </p>
+              </article>
+            </div>
           </div>
         </div>
       </section>
 
-      
       <!-- Contact -->
       <section class="section" id="contact">
         <div class="container">
-          <span class="section__label reveal">Contact</span>
-          <div class="contact__grid">
-            <div>
-              <h2 class="section__title reveal">お問い合わせ</h2>
+          <div class="grid contact__grid">
+            <div class="contact__lead">
+              <span class="section__label reveal">Contact</span>
+              <h2 class="section__title reveal">ご相談・お問い合わせ</h2>
               <p class="contact__sub reveal">
-                事業のご相談、制作のご依頼、お野菜旅への参加。
-                どんな入り口からでも、お気軽にどうぞ。
+                アプリの制作などについて、お気軽にご相談ください。まだはっきり決まっていなくても大丈夫です。つくりたいもの、使いたい場所、希望の時期など、わかるところから書いてください。
+              </p>
+              <p class="contact__sub reveal">
+                お野菜旅や、そのほかのお問い合わせもこちらからどうぞ。
               </p>
             </div>
             <form class="form reveal" id="contactForm" novalidate>
@@ -327,8 +258,10 @@
                 <label for="message">メッセージ</label>
                 <textarea id="message" name="message" required class="is-interactive"></textarea>
               </div>
-              <button type="submit" class="btn btn--primary is-interactive">送信する</button>
-              <p class="form__status" id="formStatus" role="status"></p>
+              <div class="form__actions">
+                <button type="submit" class="btn btn--primary is-interactive">送信する</button>
+                <p class="form__status" id="formStatus" role="status"></p>
+              </div>
             </form>
           </div>
         </div>
@@ -341,10 +274,9 @@
         <div class="footer__inner">
           <a href="#hero" class="footer__logo is-interactive">Renel<span>.</span></a>
           <div class="footer__links">
-            <a href="#about" class="is-interactive">About</a>
             <a href="#works" class="is-interactive">Works</a>
             <a href="#services" class="is-interactive">Services</a>
-            <a href="#business" class="is-interactive">Business</a>
+            <a href="#about" class="is-interactive">About</a>
             <a href="#contact" class="is-interactive">Contact</a>
           </div>
         </div>
@@ -352,10 +284,9 @@
       </div>
     </footer>
 
-    <!-- GSAP + Lenis -->
+    <!-- GSAP -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/lenis@1.3.25/dist/lenis.min.js"></script>
     <script src="js/works-data.js"></script>
     <script src="js/works.js"></script>
     <script src="js/main.js"></script>

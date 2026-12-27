@@ -26,7 +26,7 @@
     : {};
   var USE_IMG = !!(IMG.idle && IMG.surprised && IMG.relief);
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var mobileMQ = window.matchMedia("(max-width: 767px)");
+  var wideMQ = window.matchMedia("(min-width: 840px)"); // 840 以上 = 縦中央 / 未満 = 右下
 
   /* ---------- マークアップ（デモの SVG そのまま） ---------- */
   var SVG =
@@ -298,16 +298,18 @@
     vy += -y * k;
     vy *= 0.86;
     y += vy;
-    // PC: 画面の縦中央から上下に / スマホ: 左下から、下へは体の6割まで（はみ出してから戻る）
-    if (mobileMQ.matches) y = Math.max(-60, Math.min(ren.offsetHeight * 0.6, y));
+    // 840 以上: 画面の縦中央から上下に / 未満: 右下から、下へは体の6割まで（はみ出してから戻る）
+    if (!wideMQ.matches) y = Math.max(-60, Math.min(ren.offsetHeight * 0.6, y));
     else y = Math.max(-160, Math.min(window.innerHeight * 0.45, y));
 
     // 傾きは縦の速度に追従、頭は少し遅れる
     var targetTilt = Math.max(-28, Math.min(28, vy * 1.4));
     tilt += (targetTilt - tilt) * 0.2;
 
-    var bob = state === "idle" ? Math.sin(t * 1.6) * 6 : 0;
-    var sway = state === "idle" ? Math.sin(t * 0.9) * 2 : 0;
+    // 浮遊は、最後に動いてから5秒で 0 になる（最後の1秒で弱める）
+    var calm = Math.max(0, Math.min(1, 5 - (now - lastMove) / 1000));
+    var bob = state === "idle" ? Math.sin(t * 1.6) * 6 * calm : 0;
+    var sway = state === "idle" ? Math.sin(t * 0.9) * 2 * calm : 0;
     var armLift = Math.max(0, Math.min(1, Math.abs(vy) / 10));
 
     ren.style.transform =
@@ -328,10 +330,8 @@
      状態は保存しないので、リロードするとまた出てくる */
   var hit = ren.querySelector(".ren-hit");
   var ringEl = document.querySelector(".cursor-ring");
-  var dotEl = document.querySelector(".cursor-dot");
   function hover(on) {
     if (ringEl) ringEl.classList.toggle("is-hover", on);
-    if (dotEl) dotEl.classList.toggle("is-hover", on);
   }
   hit.addEventListener("mouseenter", function () { hover(true); });
   hit.addEventListener("mouseleave", function () { hover(false); });
@@ -359,6 +359,14 @@
       ren.remove();
     }, reduce ? 300 : 1100);
   });
+
+  /* ---------- 問い合わせフォームが見えている間は隠す（入力欄と送信ボタンに重ねない） ---------- */
+  var contact = document.getElementById("contact");
+  if (contact && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      ren.classList.toggle("is-away", entries[entries.length - 1].isIntersecting);
+    }).observe(contact);
+  }
 
   /* ---------- TOP から別ページへ移るときは 0.3s でフェードアウト ---------- */
   document.addEventListener("click", function (e) {
