@@ -23,6 +23,12 @@
       .replace(/'/g, "&#39;");
   }
 
+  // 外部リンクは http / https だけ通す（javascript: などは空にする）
+  function safeUrl(u) {
+    var s = String(u == null ? "" : u).trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+
   function pad(n) {
     return n < 10 ? "0" + n : String(n);
   }
@@ -181,9 +187,9 @@
       open =
         '<a href="' + esc(worksHref + w.id) + '" class="card client-card is-interactive" data-work="' + esc(w.id) + '">';
       close = "</a>";
-    } else if (w.link) {
+    } else if (safeUrl(w.link)) {
       open =
-        '<a href="' + esc(w.link) + '" class="card client-card is-interactive" target="_blank" rel="noopener noreferrer">';
+        '<a href="' + esc(safeUrl(w.link)) + '" class="card client-card is-interactive" target="_blank" rel="noopener noreferrer">';
       close = "</a>";
       mark = " ↗";
     }
@@ -206,8 +212,8 @@
     document.querySelectorAll("[data-client-works]").forEach(function (el) {
       var base = el.getAttribute("data-base") || "";
       var worksHref = el.getAttribute("data-works-href") || "#film-";
-      var max = parseInt(el.getAttribute("data-max") || "99", 10);
-      var list = clientWorks.slice(0, max);
+      var max = parseInt(el.getAttribute("data-max"), 10);
+      var list = max > 0 ? clientWorks.slice(0, max) : clientWorks;
       el.setAttribute("data-count", list.length > 2 ? "many" : String(list.length));
       el.innerHTML = list
         .map(function (w) { return clientCardHTML(w, base, worksHref); })

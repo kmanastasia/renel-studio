@@ -144,7 +144,27 @@
       setOpen(false);
 
       toggle.addEventListener("click", function () {
-        setOpen(!links.classList.contains("is-open"));
+        const open = !links.classList.contains("is-open");
+        setOpen(open);
+        // 開いたら最初のリンクへ。背面のコンテンツにフォーカスが残らないようにする
+        const first = links.querySelector("a");
+        if (open && first) first.focus();
+      });
+      // 開いている間、Tab はメニューのリンクと開閉ボタンの中だけを回る
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab" || !links.classList.contains("is-open")) return;
+        const items = Array.prototype.slice.call(links.querySelectorAll("a"));
+        items.push(toggle);
+        const first = items[0];
+        const last = items[items.length - 1];
+        const at = items.indexOf(document.activeElement);
+        if (at === -1 || (!e.shiftKey && document.activeElement === last)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
       });
       links.querySelectorAll("a").forEach(function (a) {
         a.addEventListener("click", function () {
